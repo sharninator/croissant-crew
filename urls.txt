@@ -1,4 +1,15 @@
 # this text file comprises of the original urls used to populate the site
 # each line is a new recipe, keep each recipe to a new line
 
+# Haighs Mudcake
 https://www.haighschocolates.com.au/recipes/haighs-dark-chocolate-mud-cake?srsltid=AY6E961mdpTaW4Mopak79MDUu4V1SXBq-YlikxQT_IqdxXzLgnaqXTlz
+
+# Swedish Chocolate Cake
+https://scrummylane.com/6-ingredient-gooey-swedish-chocolate-cake-kladdkaka/
+
+# Yo yo biscuits
+https://www.taste.com.au/recipes/melting-moments-2/3521d730-3fe6-4172-a8ec-98e5c2ec4f04
+
+# Cream Cheese Garlic Bread
+https://butterhand.com/cream-cheese-garlic-bread/
+

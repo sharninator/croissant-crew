@@ -11,8 +11,38 @@ ul.recipes{list-style:none;padding:0}ul.recipes li{padding:.7rem 0;border-bottom
 ul.recipes a{font-size:1.15rem;font-weight:bold}ul.recipes span{display:block;color:#6b5a48;font-size:.9rem}
 input{width:100%;padding:.6rem;font-size:1rem;border:1px solid #c9b79c;border-radius:6px;box-sizing:border-box}
 footer{margin-top:3rem;padding-top:1rem;border-top:1px solid #eadcc7}
+
+.tabs{margin:1rem 0}
+.tabs button{font:inherit;padding:.45rem 1rem;margin:0 .4rem .4rem 0;border:1px solid #c9b79c;background:#fff;border-radius:999px;cursor:pointer;color:#8a4b08}
+.tabs button.on{background:#8a4b08;color:#fff;border-color:#8a4b08}
+.badge{display:inline-block;font-size:.75rem;padding:.1rem .6rem;border-radius:999px;margin-left:.5rem;vertical-align:middle;font-weight:normal}
+.badge.sweet{background:#fde2ec;color:#9b1c4d}
+.badge.savoury{background:#e1efd8;color:#2f6b1f}
+ul.recipes span.badge{display:inline-block;font-size:.75rem;margin-left:.5rem}
+ul.recipes span.badge.sweet{color:#9b1c4d}
+ul.recipes span.badge.savoury{color:#2f6b1f}
 </style></head><body>
 <header><a href="index.html">&#129360; Croissant Crew</a></header>
-<main><h1>Our recipes</h1><input id='q' placeholder='Search by recipe or ingredient...'><ul class='recipes' id='list'><li data-s="haigh&#x27;s dark chocolate mud cake ⅔ cup (100g) self-raising flour, sifted 1 ⅓ cups (200g) plain flour, sifted ½ cup (50g) cocoa powder, sifted ½ teaspoon bicarbonate of soda, sifted 1 double espresso shot 250g unsalted butter, diced into 1cm cubes 250g haigh’s 70% dark chocolate pastilles 2 ½ cups (550g) caster sugar 4 extra large eggs, lightly beaten 2 tablespoons (40ml) vegetable oil ½ cup (125ml) buttermilk haigh&#x27;s chocolate ganache: 200g haigh’s dark chocolate couverture , finely chopped 200ml thickened cream"><a href="haigh-s-dark-chocolate-mud-cake.html">Haigh&#x27;s Dark Chocolate Mud Cake</a><span>This rich and indulgent dark chocolate mud cake is topped with a smooth, decadent ganache.</span></li></ul></main>
+<main><h1>Our recipes</h1><input id='q' placeholder='Search by recipe or ingredient...'><div class="tabs"><button class="on" data-c="all">All (4)</button><button data-c="sweet">Sweet (3)</button><button data-c="savoury">Savoury (1)</button></div><ul class='recipes' id='list'><li data-c="sweet" data-s="6-ingredient gooey swedish chocolate cake (kladdkaka) 4¾ ounces salted butter ((us = just over ½ cup, or just over 1 stick)) ½ cups cocoa powder ((plus 1 tablespoon) unsweetened, plus extra for sprinkling) 1¾ cups sugar 1 cup plain flour ((actually, just less than a full cup, about 0.85 cups)) 1 teaspoon vanilla extract 3 eggs (lightly whisked)"><a href="6-ingredient-gooey-swedish-chocolate-cake-kladdkaka.html">6-ingredient Gooey Swedish Chocolate Cake (Kladdkaka)</a><span class="badge sweet">Sweet</span><span>This rich and fudgy Swedish chocolate cake features a decadent, gooey center that melts in your mouth.</span></li><li data-c="savoury" data-s="cream cheese garlic breads 4 milk buns parmesan cheese 250 g cream cheese, softened 2 tbsp sugar 2 tbsp heavy cream g butter, melted 1 egg 1/3 cup parsley, minced 1-2 tbsp garlic, minced 1 tbsp sugar 1/3 tbsp salt"><a href="cream-cheese-garlic-breads.html">Cream Cheese Garlic Breads</a><span class="badge savoury">Savoury</span><span>These indulgent milk buns are filled with creamy cheese and finished with a savory garlic butter coating.</span></li><li data-c="sweet" data-s="haigh&#x27;s dark chocolate mud cake ⅔ cup (100g) self-raising flour, sifted 1 ⅓ cups (200g) plain flour, sifted ½ cup (50g) cocoa powder, sifted ½ teaspoon bicarbonate of soda, sifted 1 double espresso shot 250g unsalted butter, diced into 1cm cubes 250g haigh’s 70% dark chocolate pastilles 2 ½ cups (550g) caster sugar 4 extra large eggs, lightly beaten 2 tablespoons (40ml) vegetable oil ½ cup (125ml) buttermilk haigh&#x27;s chocolate ganache: 200g haigh’s dark chocolate couverture , finely chopped 200ml thickened cream"><a href="haigh-s-dark-chocolate-mud-cake.html">Haigh&#x27;s Dark Chocolate Mud Cake</a><span class="badge sweet">Sweet</span><span>This rich and indulgent dark chocolate mud cake is topped with a smooth, decadent ganache.</span></li><li data-c="sweet" data-s="melting moments 125g unsalted butter, softened 3/4 cup (115g) plain flour 1/4 cup (45g) coles soft icing mixture 1/3 cup (50g) custard powder"><a href="melting-moments.html">Melting Moments</a><span class="badge sweet">Sweet</span><span>These buttery Melting Moments are a classic treat that melts in your mouth.</span></li></ul><p id='empty' style='display:none'>No recipes here yet.</p></main>
 <footer>Croissant Crew: recipes we love, reworded and collected by us.</footer>
-<script>document.getElementById('q').addEventListener('input',function(){var v=this.value.toLowerCase();document.querySelectorAll('#list li').forEach(function(li){li.style.display=li.dataset.s.indexOf(v)>-1?'':'none';});});</script></body></html>
+<script>
+var cat='all';
+function apply(){
+  var v=document.getElementById('q').value.toLowerCase();
+  var n=0;
+  document.querySelectorAll('#list li').forEach(function(li){
+    var show=(cat==='all'||li.dataset.c===cat)&&li.dataset.s.indexOf(v)>-1;
+    li.style.display=show?'':'none';
+    if(show){n++;}
+  });
+  document.getElementById('empty').style.display=n?'none':'';
+}
+document.getElementById('q').addEventListener('input',apply);
+document.querySelectorAll('.tabs button').forEach(function(b){
+  b.addEventListener('click',function(){
+    cat=b.dataset.c;
+    document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
+    apply();
+  });
+});
+</script></body></html>
