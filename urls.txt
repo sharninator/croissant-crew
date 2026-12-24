@@ -1,0 +1,4 @@
+# this text file comprises of the original urls used to populate the site
+# each line is a new recipe, keep each recipe to a new line
+
+https://www.haighschocolates.com.au/recipes/haighs-dark-chocolate-mud-cake?srsltid=AY6E961mdpTaW4Mopak79MDUu4V1SXBq-YlikxQT_IqdxXzLgnaqXTlz
