@@ -196,7 +196,7 @@ def llm(prompt):
 CSS += """
 .tabs{margin:1rem 0}
 .tabs button{font:inherit;padding:.45rem 1rem;margin:0 .4rem .4rem 0;border:1px solid #0b132b;background:#fff;border-radius:999px;cursor:pointer;color:#6b8eaa}S
-.tabs button.on{background:#eaf1f6r:#3a506b-color:#6b8eaa}}
+.tabs button.on{background:#3a506b;color:#ffffff; border-color:#6b8eaa}}
 .badge{display:inline-block;font-size:.75rem;padding:.1rem .6rem;border-radius:999px;margin-left:.5rem;vertical-align:middle;font-weight:normal}
 .badge.sweet{background:#fde2ec;color:#9b1c4d}
 .badge.savoury{background:#e1efd8;color:#2f6b1f}
