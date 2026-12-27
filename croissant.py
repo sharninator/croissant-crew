@@ -48,6 +48,7 @@ SITE = ROOT / "docs"                  # the website (GitHub Pages serves this fo
 API = "http://10.0.2.2:1235/v1/chat/completions"   # LM Studio address. Port must match LM Studio
 MODEL = "google/gemma-4-12b"                        # must match the model ID shown in LM Studio
 SITE_NAME = "Croissant Crew"
+FAVICON_EMOJI = "🥐"   # the emoji shown on the browser tab (any single emoji works)
 
 # Recipe categories: "name": "what belongs in it" (the description is shown to the AI).
 # To add one, add a line here AND add a .badge.<name> colour rule in the CSS (Section 6).
