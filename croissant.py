@@ -395,9 +395,16 @@ def cmd_categorise():
 # The CSS is saved once as docs/style.css and every page links to it, so a
 # colour change here changes the whole site on the next build.
 # =============================================================================
-FONT_URL = "https://fonts.googleapis.com/css2?family=Roboto:wght@400;700;900&display=swap"
+# Roboto is hosted on our own site (docs/fonts/) so no outside website is needed.
+# See the SOP: download these 3 files once into ~/croissant-crew/docs/fonts/
+FONT_FILES = ["roboto-latin-400-normal.woff2", "roboto-latin-700-normal.woff2", "roboto-latin-900-normal.woff2"]
 
 CSS = """
+/* ---- 0. FONT: Roboto, loaded from docs/fonts/ (400 = normal, 700 = bold, 900 = extra bold) ---- */
+@font-face{font-family:Roboto;font-weight:400;font-style:normal;font-display:swap;src:url(fonts/roboto-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Roboto;font-weight:700;font-style:normal;font-display:swap;src:url(fonts/roboto-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Roboto;font-weight:900;font-style:normal;font-display:swap;src:url(fonts/roboto-latin-900-normal.woff2) format("woff2")}
+
 /* ---- 1. COLOURS: change these and the whole site changes ---- */
 :root{
   --ink:#0b132b;        /* main text */
@@ -411,7 +418,7 @@ CSS = """
 }
 
 /* ---- 2. PAGE BASICS ---- */
-body{font-family:Roboto,sans-serif;max-width:720px;margin:0 auto;padding:1rem;line-height:1.6;color:var(--ink);background:var(--paper)}
+body{font-family:Roboto,"Segoe UI",Arial,sans-serif;max-width:720px;margin:0 auto;padding:1rem;line-height:1.6;color:var(--ink);background:var(--paper)}
 a{color:var(--navy)}
 h1{margin-top:0;font-weight:900}
 h2{color:var(--slate);border-bottom:1px solid var(--teal);padding-bottom:.2rem;font-weight:700}
@@ -486,9 +493,6 @@ def page(title, body, script=""):
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="favicon.ico" type="image/x-icon">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="{FONT_URL}">
 <link rel="stylesheet" href="style.css?v={CSS_VERSION}">
 <title>{html.escape(title)}</title></head><body>
 <header><a href="index.html">&#129360; {SITE_NAME}</a></header>
@@ -547,6 +551,9 @@ def cmd_build():
     (SITE / "index.html").write_text(page(SITE_NAME, index_body(recipes, counts), JS), encoding="utf-8")
     (SITE / "style.css").write_text(CSS, encoding="utf-8")
     (SITE / ".nojekyll").touch()                       # tells GitHub Pages to serve files as they are
+    missing_fonts = [f for f in FONT_FILES if not (SITE / "fonts" / f).exists()]
+    if missing_fonts:
+        print("  WARNING: font files missing in docs/fonts/ - the site will use a fallback font:", missing_fonts)
     summary = ", ".join(f"{n} {c}" for c, n in counts.items())
     print(f"Built {len(recipes)} recipes ({summary}) into {SITE}")
     for title in uncategorised:
