@@ -16,10 +16,10 @@ for d in (RAW, DONE, SITE):
     d.mkdir(parents=True, exist_ok=True)
 
 CSS = """
-body{font-family:Georgia,serif;max-width:720px;margin:0 auto;padding:1rem;line-height:1.6;color:#0b132b;background:#fffaf2}
+body{font-family:Roboto,sans-serif;max-width:720px;margin:0 auto;padding:1rem;line-height:1.6;color:#0b132b;background:#fffaf2}
 header{padding:1rem 0;border-bottom:2px solid #3a506b;margin-bottom:1.5rem}
 header a{font-size:1.6rem;font-weight:bold;color:#1c2541;text-decoration:none}
-h1{margin-top:0}h2{color:#3a506b;border-bottom:1px solid #5bc0be;padding-bottom:.2rem}
+h1{margin-top:0;font-weight:900}h2{color:#3a506b;border-bottom:1px solid #5bc0be;padding-bottom:.2rem;font-weight:700}
 a{color:#1c2541}.meta,.src,footer{color:#3a506b;font-size:.9rem}.intro{font-style:italic}
 ul.recipes{list-style:none;padding:0}ul.recipes li{padding:.7rem 0;border-bottom:1px solid #5bc0be}
 ul.recipes a{font-size:1.15rem;font-weight:bold}ul.recipes span{display:block;color:#3a506b;font-size:.9rem}
