@@ -1,48 +1,36 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Croissant Crew</title><style>
-body{font-family:Georgia,serif;max-width:720px;margin:0 auto;padding:1rem;line-height:1.6;color:#0b132b;background:#fffaf2}
-header{padding:1rem 0;border-bottom:2px solid #3a506b;margin-bottom:1.5rem}
-header a{font-size:1.6rem;font-weight:bold;color:#1c2541;text-decoration:none}
-h1{margin-top:0}h2{color:#3a506b;border-bottom:1px solid #5bc0be;padding-bottom:.2rem}
-a{color:#1c2541}.meta,.src,footer{color:#3a506b;font-size:.9rem}.intro{font-style:italic}
-ul.recipes{list-style:none;padding:0}ul.recipes li{padding:.7rem 0;border-bottom:1px solid #5bc0be}
-ul.recipes a{font-size:1.15rem;font-weight:bold}ul.recipes span{display:block;color:#3a506b;font-size:.9rem}
-input{width:100%;padding:.6rem;font-size:1rem;border:1px solid #5bc0be;border-radius:6px;box-sizing:border-box}
-footer{margin-top:3rem;padding-top:1rem;border-top:1px solid #5bc0be}
-
-.tabs{margin:1rem 0}
-.tabs button{font:inherit;padding:.45rem 1rem;margin:0 .4rem .4rem 0;border:1px solid #0b132b;background:#fffaf2;border-radius:999px;cursor:pointer;color:#3a506b}
-.tabs button.on{background:#3a506b;color:#ffffff; border-color:#6b8eaa}
-.badge{display:inline-block;font-size:.75rem;padding:.1rem .6rem;border-radius:999px;margin-left:.5rem;vertical-align:middle;font-weight:normal}
-.badge.sweet{background:#fde2ec;color:#9b1c4d}
-.badge.savoury{background:#e1efd8;color:#2f6b1f}
-ul.recipes span.badge{display:inline-block;font-size:.75rem;margin-left:.5rem}
-ul.recipes span.badge.sweet{color:#9b1c4d}
-ul.recipes span.badge.savoury{color:#2f6b1f}
-</style></head><body>
+<link rel="icon" href="favicon.ico" type="image/x-icon">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="style.css?v=a9f08683">
+<title>Croissant Crew</title></head><body>
 <header><a href="index.html">&#129360; Croissant Crew</a></header>
-<main><h1>Our recipes</h1><input id='q' placeholder='Search by recipe or ingredient...'><div class="tabs"><button class="on" data-c="all">All (4)</button><button data-c="sweet">Sweet (3)</button><button data-c="savoury">Savoury (1)</button></div><ul class='recipes' id='list'><li data-c="sweet" data-s="6-ingredient gooey swedish chocolate cake (kladdkaka) 4¾ ounces salted butter ((us = just over ½ cup, or just over 1 stick)) ½ cups cocoa powder ((plus 1 tablespoon) unsweetened, plus extra for sprinkling) 1¾ cups sugar 1 cup plain flour ((actually, just less than a full cup, about 0.85 cups)) 1 teaspoon vanilla extract 3 eggs (lightly whisked)"><a href="6-ingredient-gooey-swedish-chocolate-cake-kladdkaka.html">6-ingredient Gooey Swedish Chocolate Cake (Kladdkaka)</a><span class="badge sweet">Sweet</span><span>This rich and fudgy Swedish chocolate cake features a decadent, gooey center that melts in your mouth.</span></li><li data-c="savoury" data-s="cream cheese garlic breads 4 milk buns parmesan cheese 250 g cream cheese, softened 2 tbsp sugar 2 tbsp heavy cream g butter, melted 1 egg 1/3 cup parsley, minced 1-2 tbsp garlic, minced 1 tbsp sugar 1/3 tbsp salt"><a href="cream-cheese-garlic-breads.html">Cream Cheese Garlic Breads</a><span class="badge savoury">Savoury</span><span>These indulgent milk buns are filled with creamy cheese and finished with a savory garlic butter coating.</span></li><li data-c="sweet" data-s="haigh&#x27;s dark chocolate mud cake ⅔ cup (100g) self-raising flour, sifted 1 ⅓ cups (200g) plain flour, sifted ½ cup (50g) cocoa powder, sifted ½ teaspoon bicarbonate of soda, sifted 1 double espresso shot 250g unsalted butter, diced into 1cm cubes 250g haigh’s 70% dark chocolate pastilles 2 ½ cups (550g) caster sugar 4 extra large eggs, lightly beaten 2 tablespoons (40ml) vegetable oil ½ cup (125ml) buttermilk haigh&#x27;s chocolate ganache: 200g haigh’s dark chocolate couverture , finely chopped 200ml thickened cream"><a href="haigh-s-dark-chocolate-mud-cake.html">Haigh&#x27;s Dark Chocolate Mud Cake</a><span class="badge sweet">Sweet</span><span>This rich and indulgent dark chocolate mud cake is topped with a smooth, decadent ganache.</span></li><li data-c="sweet" data-s="melting moments 125g unsalted butter, softened 3/4 cup (115g) plain flour 1/4 cup (45g) coles soft icing mixture 1/3 cup (50g) custard powder"><a href="melting-moments.html">Melting Moments</a><span class="badge sweet">Sweet</span><span>These buttery Melting Moments are a classic treat that melts in your mouth.</span></li></ul><p id='empty' style='display:none'>No recipes here yet.</p></main>
+<main><h1>Our recipes</h1><input id='q' placeholder='Search by recipe or ingredient...'><div class='tabs'><button class="on" data-c="all">All (4)</button><button data-c="sweet">Sweet (3)</button><button data-c="savoury">Savoury (1)</button></div><ul class='recipes' id='list'><li data-c="sweet" data-s="6-ingredient gooey swedish chocolate cake (kladdkaka) 4¾ ounces salted butter ((us = just over ½ cup, or just over 1 stick)) ½ cups cocoa powder ((plus 1 tablespoon) unsweetened, plus extra for sprinkling) 1¾ cups sugar 1 cup plain flour ((actually, just less than a full cup, about 0.85 cups)) 1 teaspoon vanilla extract 3 eggs (lightly whisked)"><a href="6-ingredient-gooey-swedish-chocolate-cake-kladdkaka.html">6-ingredient Gooey Swedish Chocolate Cake (Kladdkaka)</a><span class="badge sweet">Sweet</span><span class="blurb">This rich and fudgy Swedish chocolate cake features a decadent, gooey center that melts in your mouth.</span></li><li data-c="savoury" data-s="cream cheese garlic breads 4 milk buns parmesan cheese 250 g cream cheese, softened 2 tbsp sugar 2 tbsp heavy cream g butter, melted 1 egg 1/3 cup parsley, minced 1-2 tbsp garlic, minced 1 tbsp sugar 1/3 tbsp salt"><a href="cream-cheese-garlic-breads.html">Cream Cheese Garlic Breads</a><span class="badge savoury">Savoury</span><span class="blurb">These indulgent milk buns are filled with creamy cheese and finished with a savory garlic butter coating.</span></li><li data-c="sweet" data-s="haigh&#x27;s dark chocolate mud cake ⅔ cup (100g) self-raising flour, sifted 1 ⅓ cups (200g) plain flour, sifted ½ cup (50g) cocoa powder, sifted ½ teaspoon bicarbonate of soda, sifted 1 double espresso shot 250g unsalted butter, diced into 1cm cubes 250g haigh’s 70% dark chocolate pastilles 2 ½ cups (550g) caster sugar 4 extra large eggs, lightly beaten 2 tablespoons (40ml) vegetable oil ½ cup (125ml) buttermilk haigh&#x27;s chocolate ganache: 200g haigh’s dark chocolate couverture , finely chopped 200ml thickened cream"><a href="haigh-s-dark-chocolate-mud-cake.html">Haigh&#x27;s Dark Chocolate Mud Cake</a><span class="badge sweet">Sweet</span><span class="blurb">This rich and indulgent dark chocolate mud cake is topped with a smooth, decadent ganache.</span></li><li data-c="sweet" data-s="melting moments 125g unsalted butter, softened 3/4 cup (115g) plain flour 1/4 cup (45g) coles soft icing mixture 1/3 cup (50g) custard powder"><a href="melting-moments.html">Melting Moments</a><span class="badge sweet">Sweet</span><span class="blurb">These buttery Melting Moments are a classic treat that melts in your mouth.</span></li></ul><p id='empty' style='display:none'>No recipes here yet.</p></main>
 <footer>Croissant Crew: recipes we love, reworded and collected by us.</footer>
 <script>
-var cat='all';
-function apply(){
-  var v=document.getElementById('q').value.toLowerCase();
-  var n=0;
-  document.querySelectorAll('#list li').forEach(function(li){
-    var show=(cat==='all'||li.dataset.c===cat)&&li.dataset.s.indexOf(v)>-1;
-    li.style.display=show?'':'none';
-    if(show){n++;}
+var category = 'all';                                   // which button is selected
+
+function applyFilters() {                               // show/hide recipes to match search + button
+  var search = document.getElementById('q').value.toLowerCase();
+  var shown = 0;
+  document.querySelectorAll('#list li').forEach(function (li) {
+    var show = (category === 'all' || li.dataset.c === category) && li.dataset.s.indexOf(search) > -1;
+    li.style.display = show ? '' : 'none';
+    if (show) { shown++; }
   });
-  document.getElementById('empty').style.display=n?'none':'';
+  document.getElementById('empty').style.display = shown ? 'none' : '';   // "No recipes here yet."
 }
-document.getElementById('q').addEventListener('input',apply);
-document.querySelectorAll('.tabs button').forEach(function(b){
-  b.addEventListener('click',function(){
-    cat=b.dataset.c;
-    document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
-    apply();
+
+document.getElementById('q').addEventListener('input', applyFilters);   // typing in the search box
+
+document.querySelectorAll('.tabs button').forEach(function (button) {   // clicking a button
+  button.addEventListener('click', function () {
+    category = button.dataset.c;
+    document.querySelectorAll('.tabs button').forEach(function (b) { b.classList.toggle('on', b === button); });
+    applyFilters();
   });
 });
 </script></body></html>
