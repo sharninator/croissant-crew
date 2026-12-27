@@ -16,6 +16,7 @@ for d in (RAW, DONE, SITE):
     d.mkdir(parents=True, exist_ok=True)
 
 CSS = """
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700;900&display=swap');
 body{font-family:Roboto,sans-serif;max-width:720px;margin:0 auto;padding:1rem;line-height:1.6;color:#0b132b;background:#fffaf2}
 header{padding:1rem 0;border-bottom:2px solid #3a506b;margin-bottom:1.5rem}
 header a{font-size:1.6rem;font-weight:bold;color:#1c2541;text-decoration:none}
@@ -300,6 +301,7 @@ def page(title, body, script=""):
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.ico" type="image/x-icon">
 <title>{html.escape(title)}</title><style>{CSS}</style></head><body>
 <header><a href="index.html">&#129360; {SITE_NAME}</a></header>
 <main>{body}</main>
