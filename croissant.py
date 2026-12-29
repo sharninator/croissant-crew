@@ -10,6 +10,11 @@ COMMANDS (run from ~/croissant-crew)
     python3 croissant.py categorise  label recipes that have no category yet
     python3 croissant.py build       rebuild the website files in docs/ (no AI needed)
 
+PASTE FILE FORMATS (paste/*.txt)
+    Recipe from a site that blocks scripts:  line 1 = the recipe link, then the copied recipe text
+    Your own recipe (no link):               line 1 = own: Recipe Name, then your recipe text
+                                             (don't rename the file afterwards or it counts as a new recipe)
+
 HOW THE DATA FLOWS
     urls.txt / paste/*.txt  ->  data/raw/<id>.json        (recipe as found on the original page)
                             ->  data/recipes/<slug>.json  (reworded method + category)
@@ -31,7 +36,7 @@ import sys
 import urllib.request
 from datetime import date
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 
 
 # =============================================================================
@@ -72,7 +77,8 @@ def clean(text):
 
 def slugify(text):
     """'Melting Moments!' -> 'melting-moments' (used for file names and web addresses)."""
-    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:60] or "recipe"
+    text = re.sub(r"[\u2019']", "", text.lower())       # "Nana's" -> "nanas", not "nana-s"
+    return re.sub(r"[^a-z0-9]+", "-", text).strip("-")[:60] or "recipe"
 
 
 def numbers(text):
@@ -210,12 +216,12 @@ def page_to_text(page_html):
     return "\n".join(line for line in lines if line)
 
 
-def store(rid, url, title, ingredients, steps, prep="", cook="", servings=""):
+def store(rid, url, title, ingredients, steps, prep="", cook="", servings="", own=False):
     """Save a freshly fetched recipe to data/raw/<id>.json."""
     save_json(RAW / f"{rid}.json", {
         "id": rid, "url": url, "source": urlparse(url).netloc.replace("www.", ""),
         "title": title, "ingredients": ingredients, "steps": steps,
-        "prep": prep, "cook": cook, "yield": servings,
+        "prep": prep, "cook": cook, "yield": servings, "own": own,   # own=True: no web source
     })
     print("  Saved:", title)
 
@@ -234,8 +240,9 @@ def read_structured(page_html):
     return None
 
 
-def from_text(rid, url, text):
-    """Method B and C: ask the AI to pull the recipe out of plain page text."""
+def from_text(rid, url, text, own=False, title=""):
+    """Method B and C: ask the AI to pull the recipe out of plain text.
+    own=True is for your own recipes (no link). `title` is the name you gave after "own:"."""
     prompt = (
         "Below is the text of a web page that contains a recipe. Extract the recipe exactly as written. "
         "Do not add, remove or change any quantity, temperature or time. "
@@ -257,9 +264,13 @@ def from_text(rid, url, text):
     odd = sorted(numbers(" ".join(ingredients + steps)) - numbers(text))
     if odd:
         print(f"  CHECK: these numbers are not in the page text: {odd}")
-    title = clean(result.get("title", "")) or title_from_url(url)
+    # Title priority: the name you typed > the AI's guess > a name made from the link
+    title = clean(title) or clean(result.get("title", "")) or (title_from_url(url) if url else "")
+    if not title:
+        print("  No recipe title found - put it on the first line like:  own: Nana's Lasagne")
+        return
     store(rid, url, title, ingredients, steps,
-          clean(result.get("prep", "")), clean(result.get("cook", "")), clean(result.get("yield", "")))
+          clean(result.get("prep", "")), clean(result.get("cook", "")), clean(result.get("yield", "")), own)
 
 
 def fetch_links():
@@ -292,18 +303,23 @@ def fetch_links():
 
 
 def read_paste_folder():
-    """Method C: paste/*.txt files. First line = the recipe link, the rest = copied page text."""
+    """Method C: paste/*.txt files. The first line says what the file is (see the top of this script)."""
     for path in sorted(PASTE.glob("*.txt")):
         first_line, _, body = path.read_text(errors="replace").partition("\n")
-        url = first_line.strip()
-        if not url.startswith("http"):
-            print(f"Skipping {path.name}: the first line must be the recipe link")
+        first_line = first_line.strip()
+        if first_line.lower().startswith("own:"):          # your own recipe, no link
+            url, own, title = "", True, first_line[4:].strip()
+            rid = recipe_id("own:" + path.name)
+        elif first_line.startswith("http"):                # copied from a website
+            url, own, title = first_line, False, ""
+            rid = recipe_id(url)
+        else:
+            print(f"Skipping {path.name}: the first line must be the recipe link, or 'own: Recipe Name'")
             continue
-        rid = recipe_id(url)
         if (RAW / f"{rid}.json").exists():
             continue
         print("Reading pasted text:", path.name)
-        from_text(rid, url, body)
+        from_text(rid, url, body, own, title)
 
 
 def cmd_fetch():
@@ -336,6 +352,21 @@ def category_prompt(title, ingredients):
         f"Recipe: {title}\nIngredients:\n{ingredients}")
 
 
+def intro_prompt(title, ingredients):
+    return ("Write one short, friendly sentence describing this dish for a family recipe site.\n"
+            'Reply with JSON only: {"intro": "your sentence"}\n\n'
+            f"Recipe: {title}\nIngredients:\n{ingredients}")
+
+
+def write_intro(recipe):
+    """For your own recipes the method is kept as you wrote it; the AI only writes the one-line intro."""
+    try:
+        return str(llm(intro_prompt(recipe["title"], "\n".join(recipe["ingredients"][:25])), required="intro")["intro"])
+    except Exception as ex:
+        print("  Could not write an intro:", ex)
+        return ""
+
+
 def classify(recipe):
     """Ask the AI for a category. Returns '' if it cannot decide (fix those by hand in data/recipes)."""
     try:
@@ -355,21 +386,27 @@ def cmd_rewrite():
         raw = load_json(path)
         if raw["id"] in done_ids:
             continue
-        print("Rewriting:", raw["title"])
-        original = "\n".join(f"{n}. {s}" for n, s in enumerate(raw["steps"], 1))
-        try:
-            result = llm(rewrite_prompt(raw["title"], "\n".join(raw["ingredients"]), original), required="steps")
-        except Exception as ex:
-            print("  FAILED - will try again next run:", ex)
-            continue
-        new_steps = [str(s) for s in result["steps"]]
-        # Safety check: numbers in the original method that vanished from the rewrite
-        # (compares the raw steps, not 'original', which has step numbers 1. 2. 3. added)
-        missing = sorted(numbers(" ".join(raw["steps"])) - numbers(" ".join(new_steps)))
+        if raw.get("own"):
+            # Your own recipe: keep your method exactly as written, only add a one-line intro
+            print("Adding your own recipe:", raw["title"])
+            new_steps, missing, intro = [str(s) for s in raw["steps"]], [], write_intro(raw)
+        else:
+            print("Rewriting:", raw["title"])
+            original = "\n".join(f"{n}. {s}" for n, s in enumerate(raw["steps"], 1))
+            try:
+                result = llm(rewrite_prompt(raw["title"], "\n".join(raw["ingredients"]), original), required="steps")
+            except Exception as ex:
+                print("  FAILED - will try again next run:", ex)
+                continue
+            new_steps = [str(s) for s in result["steps"]]
+            intro = str(result.get("intro", ""))
+            # Safety check: numbers in the original method that vanished from the rewrite
+            # (compares the raw steps, not 'original', which has step numbers 1. 2. 3. added)
+            missing = sorted(numbers(" ".join(raw["steps"])) - numbers(" ".join(new_steps)))
         slug = slugify(raw["title"])
         if (DONE / f"{slug}.json").exists():           # two recipes with the same name
             slug += "-" + raw["id"][:4]
-        raw.update({"slug": slug, "intro": str(result.get("intro", "")), "steps_rewritten": new_steps,
+        raw.update({"slug": slug, "intro": intro, "steps_rewritten": new_steps,
                     "numbers_missing": missing, "category": classify(raw), "added": str(date.today())})
         save_json(DONE / f"{slug}.json", raw)
         if missing:
@@ -480,6 +517,10 @@ document.querySelectorAll('.tabs button').forEach(function (button) {   // click
 # SECTION 7 - BUILDING THE WEBSITE
 # Turns data/recipes/*.json into the HTML files in docs/.
 # =============================================================================
+# The favicon is also embedded straight into every page (no separate file to fetch or cache)
+FAVICON_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
+               f'<text x="50" y="80" font-size="80" text-anchor="middle">{FAVICON_EMOJI}</text></svg>')
+FAVICON_HREF = "data:image/svg+xml," + quote(FAVICON_SVG)
 CSS_VERSION = hashlib.md5(CSS.encode()).hexdigest()[:8]   # changes only when the CSS changes (refreshes browser cache)
 
 
@@ -493,7 +534,7 @@ def page(title, body, script=""):
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="favicon.ico" type="image/x-icon">
+<link rel="icon" href="{FAVICON_HREF}">
 <link rel="stylesheet" href="style.css?v={CSS_VERSION}">
 <title>{html.escape(title)}</title></head><body>
 <header><a href="index.html">&#129360; {SITE_NAME}</a></header>
@@ -511,10 +552,12 @@ def recipe_body(r):
         f"Serves {r['yield']}" if r.get("yield") else ""] if x)
     ingredients = "".join(f"<li>{e(i)}</li>" for i in r["ingredients"])
     method = "".join(f"<li>{e(s)}</li>" for s in r["steps_rewritten"])
+    source = ("Our own recipe." if r.get("own")
+              else f"Adapted from <a href='{e(r['url'])}'>{e(r['source'])}</a>.")
     return (f"<h1>{e(r['title'])}{badge_html(r.get('category', ''))}</h1>"
             f"<p class='intro'>{e(r.get('intro', ''))}</p><p class='meta'>{e(meta)}</p>"
             f"<h2>Ingredients</h2><ul>{ingredients}</ul><h2>Method</h2><ol>{method}</ol>"
-            f"<p class='src'>Adapted from <a href='{e(r['url'])}'>{e(r['source'])}</a>.</p>")
+            f"<p class='src'>{source}</p>")
 
 
 def index_body(recipes, counts):
@@ -551,6 +594,11 @@ def cmd_build():
         (SITE / f"{r['slug']}.html").write_text(page(r["title"], recipe_body(r)), encoding="utf-8")
     (SITE / "index.html").write_text(page(SITE_NAME, index_body(recipes, counts), JS), encoding="utf-8")
     (SITE / "style.css").write_text(CSS, encoding="utf-8")
+    # Browser-tab icon: a tiny SVG that draws the emoji from FAVICON_EMOJI (Section 1)
+    (SITE / "favicon.svg").write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
+        f'<text x="50" y="80" font-size="80" text-anchor="middle">{FAVICON_EMOJI}</text></svg>',
+        encoding="utf-8")
     (SITE / ".nojekyll").touch()                       # tells GitHub Pages to serve files as they are
     missing_fonts = [f for f in FONT_FILES if not (SITE / "fonts" / f).exists()]
     if missing_fonts:
