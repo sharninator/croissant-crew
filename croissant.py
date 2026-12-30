@@ -129,7 +129,7 @@ def llm(prompt, required=None):
     """
     for attempt in range(1, 4):
         body = json.dumps({
-            "model": MODEL, "temperature": 0.2, "max_tokens": 8000,
+            "model": MODEL, "temperature": 0.2, "max_tokens": 12000,
             "messages": [
                 {"role": "system", "content": "You are a careful recipe editor. Reply with a single JSON object "
                                               "and nothing else. No explanations and no code fences."},
@@ -137,7 +137,8 @@ def llm(prompt, required=None):
             ]}).encode()
         req = urllib.request.Request(API, data=body, headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(req, timeout=900) as response:
-            choice = json.load(response)["choices"][0]
+            result = json.load(response)
+        choice = result["choices"][0]
         reply = (choice["message"].get("content") or "").strip()
         text = re.sub(r"<think>.*?</think>", "", reply, flags=re.S)   # ignore any "thinking" text
         start, end = text.find("{"), text.rfind("}")
@@ -148,8 +149,15 @@ def llm(prompt, required=None):
                     return data
             except ValueError:
                 pass
+        usage = result.get("usage") or {}
         print(f"  Reply was not usable (attempt {attempt}, finish reason: {choice.get('finish_reason')}).")
         print(f"  Start of reply: {reply[:200]!r}")
+        print(f"  Tokens: prompt={usage.get('prompt_tokens')}, reply={usage.get('completion_tokens')}, "
+              f"hidden thinking text present: {bool(choice['message'].get('reasoning_content'))}")
+        if choice.get("finish_reason") == "length":
+            # Retrying would hit the same limit, so stop here (see SOP > Troubleshooting)
+            print("  The model ran out of room before answering: raise Context Length in LM Studio, or use a non-thinking model.")
+            break
     raise ValueError("the model did not return usable JSON")
 
 
